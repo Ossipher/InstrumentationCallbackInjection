@@ -105,7 +105,7 @@ BOOL InstrumentationCallback() {
 
 
 	PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION hInfo = { 0 };
-	hInfo.Version = 0; // 0 for x64
+	hInfo.Version = 1; // 0 for x64
 	hInfo.Reserved = 0;
 	hInfo.Callback = (PVOID)&InstrumentationBridge; // your registered callback - interceptor
 
@@ -173,6 +173,8 @@ int main() {
 
 	printf("[#] Press <Enter> to execute ...");
 	(void)getchar();
+
+	printf("[*] Bridge Address: 0x%p\n", (void*)&InstrumentationBridge);
 
 	if (!InstrumentationCallback()) {
 		printf("[!] InstrumentationCallback failed with error %d \n", GetLastError());
