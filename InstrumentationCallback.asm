@@ -27,7 +27,7 @@ InstrumentationBridge PROC
 	mov rcx, r10
 	mov rdx, rax
 	sub rsp, 28h
-	call CallBackHandler ; our call handler needs 2 args - ret & status 
+	call CallbackHandler ; our call handler needs 2 args - ret & status 
 	add rsp, 28h
 
 	pop r11
