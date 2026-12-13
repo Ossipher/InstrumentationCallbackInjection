@@ -4,19 +4,19 @@
 This tool uses the `ProcessInstrumentationCallback` class (`0x28`) via `NtSetInformationProcess` to hijack a remote process's syscall return path. When the target process returns from a syscall, 
 the kernel jumps to our injected assembly, which spawns a thread to execute shellcode, and then resumes normal execution.
 
-`
-your code ──call──► ntdll stub ──syscall──► kernel ──sysret──► ntdll stub ──ret──► your code
-                                                                  │
-                                                          the stub returns normally
+
+`your code ──call──► ntdll stub ──syscall──► kernel ──sysret──► ntdll stub ──ret──► your code `
+`                                                                 │`
+`                                                          the stub returns normally `
                                                           
-your code ──call──► ntdll stub ──syscall──► kernel ──sysret──► ntdll stub ──jmp──► YOUR ASM
-                                                                                   │
-                                                                          your asm runs
-                                                                                   │
-                                                                          jmp back to stub
-                                                                                   │
-                                                                          stub ──ret──► your code                                                                   
-`
+`your code ──call──► ntdll stub ──syscall──► kernel ──sysret──► ntdll stub ──jmp──► YOUR ASM`
+`                                                                                   │`
+`                                                                          your asm runs`
+`                                                                                   │`
+`                                                                          jmp back to stub`
+`                                                                                   │`
+`                                                                          stub ──ret──► your code     `                                                              
+
 
 ## Why do we need the `.obj` / Raw Bytes?
 You cannot inject a `.cpp` file or a compiled `.exe` into a remote process directly. The kernel expects a raw pointer to executable machine code. 
