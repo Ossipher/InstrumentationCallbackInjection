@@ -1,6 +1,6 @@
 #include "Header.h"
 #include <TlHelp32.h>
-
+#include <Psapi.h>
 
 BOOL GetProcessIdHandle(wchar_t* lpProcessname, HANDLE *hProcess) {
 	PROCESSENTRY32W entry;
@@ -51,36 +51,29 @@ int findpattern(const unsigned char* data, size_t size, unsigned char byteVal) {
 	return -1;
 }
 
-uint64_t GetNtdllbase(LPCWSTR lpModuleName, DWORD targetPid) {
 
-	BOOL bSTATE = FALSE;
-	HANDLE hSnapShot = NULL;
-	MODULEENTRY32W ModuleEntry = { 0 };
-	uint64_t baseAddr = 0;
+uint64_t GetNtdllbase(HANDLE hProc) {
+	HMODULE hMods[1024];
+	DWORD cbNeeded;
+	uint64_t ntdllBase = 0;
 
-	ModuleEntry.dwSize = sizeof(MODULEENTRY32W);
+	// Get a list of all modules in the target process
+	if (EnumProcessModulesEx(hProc, hMods, sizeof(hMods), &cbNeeded, LIST_MODULES_ALL)) {
+		for (unsigned int i = 0; i < (cbNeeded / sizeof(HMODULE)); i++) {
+			wchar_t szModName[MAX_PATH];
+			// Get the module name
+			if (GetModuleFileNameExW(hProc, hMods[i], szModName, sizeof(szModName) / sizeof(wchar_t))) {
 
-	hSnapShot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, targetPid);
-	if (hSnapShot == INVALID_HANDLE_VALUE) {
-		printf("[!] CreateToolhelp32Snapshot failed with error %lu \n", GetLastError());
-		return 0;
-	}
-
-	if (!Module32FirstW(hSnapShot, &ModuleEntry)) {
-		printf("[!] Module32FirstWfailed with error %lu \n", GetLastError());
-		return 0;
-	}
-
-	do {
-		// find the base address
-		if (_wcsicmp(lpModuleName, ModuleEntry.szModule) == 0) {
-			baseAddr = (uint64_t)ModuleEntry.modBaseAddr;
-			break;
+				// Check if it's ntdll.dll
+				if (wcsstr(szModName, L"ntdll.dll")) {
+					ntdllBase = (uint64_t)hMods[i];
+					break;
+				}
+			}
 		}
-	} while (!Module32NextW(hSnapShot, &ModuleEntry));
-
-	CloseHandle(hSnapShot);
-	return baseAddr;
-
+	}
+	else {
+		printf("[!] EnumProcessModulesEx failed. Error: %lu\n", GetLastError());
+	}
+	return ntdllBase;
 }
-

