@@ -4,18 +4,7 @@
 This tool uses the `ProcessInstrumentationCallback` class (`0x28`) via `NtSetInformationProcess` to hijack a remote process's syscall return path. When the target process returns from a syscall, 
 the kernel jumps to our injected assembly, which spawns a thread to execute shellcode, and then resumes normal execution.
 
-
-`your code ──call──► ntdll stub ──syscall──► kernel ──sysret──► ntdll stub ──ret──► your code `
-`                                                                 │`
-`                                                          the stub returns normally `
-                                                          
-`your code ──call──► ntdll stub ──syscall──► kernel ──sysret──► ntdll stub ──jmp──► YOUR ASM`
-`                                                                                   │`
-`                                                                          your asm runs`
-`                                                                                   │`
-`                                                                          jmp back to stub`
-`                                                                                   │`
-`                                                                          stub ──ret──► your code     `                                                              
+<img width="626" height="327" alt="image" src="https://github.com/user-attachments/assets/20d161b4-d243-456b-b766-a9329bed5800" />
 
 
 ## Why do we need the `.obj` / Raw Bytes?
