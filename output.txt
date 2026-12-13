@@ -1,0 +1,61 @@
+Microsoft (R) COFF/PE Dumper Version 14.29.30159.0
+Copyright (C) Microsoft Corporation.  All rights reserved.
+
+
+Dump of file InstrumentationCallback.obj
+
+File Type: COFF OBJECT
+
+InstrumentationBridge:
+  0000000000000000: 48 BA 11 11 11 11  mov         rdx,1111111111111111h
+                    11 11 11 11
+  000000000000000A: 80 3A 00           cmp         byte ptr [rdx],0
+  000000000000000D: 74 02              je          Execute_payload
+  000000000000000F: EB 5F              jmp         restore_Execution
+Execute_payload:
+  0000000000000011: C6 02 01           mov         byte ptr [rdx],1
+  0000000000000014: 9C                 pushfq
+  0000000000000015: 50                 push        rax
+  0000000000000016: 51                 push        rcx
+  0000000000000017: 52                 push        rdx
+  0000000000000018: 41 50              push        r8
+  000000000000001A: 41 51              push        r9
+  000000000000001C: 41 52              push        r10
+  000000000000001E: 41 53              push        r11
+  0000000000000020: 48 B9 44 44 44 44  mov         rcx,4444444444444444h
+                    44 44 44 44
+  000000000000002A: 48 33 D2           xor         rdx,rdx
+  000000000000002D: BA FF FF 1F 00     mov         edx,1FFFFFh
+  0000000000000032: 4D 8B C0           mov         r8,r8
+  0000000000000035: 49 83 F1 FF        xor         r9,0FFFFFFFFFFFFFFFFh
+  0000000000000039: 6A 00              push        0
+  000000000000003B: 6A 00              push        0
+  000000000000003D: 6A 00              push        0
+  000000000000003F: 6A 00              push        0
+  0000000000000041: 6A 00              push        0
+  0000000000000043: 6A 00              push        0
+  0000000000000045: 48 B8 22 22 22 22  mov         rax,2222222222222222h
+                    22 22 22 22
+  000000000000004F: 50                 push        rax
+  0000000000000050: 48 83 EC 28        sub         rsp,28h
+  0000000000000054: 48 B8 33 33 33 33  mov         rax,3333333333333333h
+                    33 33 33 33
+  000000000000005E: FF D0              call        rax
+  0000000000000060: 48 83 C4 60        add         rsp,60h
+  0000000000000064: 41 5B              pop         r11
+  0000000000000066: 41 5A              pop         r10
+  0000000000000068: 41 59              pop         r9
+  000000000000006A: 41 58              pop         r8
+  000000000000006C: 5A                 pop         rdx
+  000000000000006D: 59                 pop         rcx
+  000000000000006E: 58                 pop         rax
+  000000000000006F: 9D                 popfq
+restore_Execution:
+  0000000000000070: 41 FF E2           jmp         r10
+
+  Summary
+
+           0 .data
+         3F8 .debug$S
+          24 .debug$T
+          73 .text$mn

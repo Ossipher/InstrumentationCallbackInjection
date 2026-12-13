@@ -2,50 +2,40 @@
 #include <TlHelp32.h>
 
 
-BOOL EnumProcess(LPCWSTR lpProcessName, HANDLE* hProcess) {
+BOOL GetProcessIdHandle(wchar_t* lpProcessname, HANDLE *hProcess) {
+	PROCESSENTRY32W entry;
+	entry.dwSize = sizeof(PROCESSENTRY32W);
 
-	BOOL bSTATE = FALSE;
-	HANDLE hSnapShot = NULL;
-	PROCESSENTRY32W ProcEntry = {0};
-	ProcEntry.dwSize = sizeof(PROCESSENTRY32W);
-
-	hSnapShot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-	if (hSnapShot == INVALID_HANDLE_VALUE) {
-		printf("[!] CreateToolhelp32Snapshot failed with error %lu \n", GetLastError());
-		goto cleanup;
+	HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+	if (snapshot == INVALID_HANDLE_VALUE) {
+		printf("[!] Invalid CreateToolhelp32Snapshot handle \n");
+		return FALSE;
 	}
-
-	if (!Process32FirstW(hSnapShot, &ProcEntry)) {
-		printf("[!] Process32FirstW failed with error %lu \n", GetLastError());
-		goto cleanup;
-	}
-
+	if (Process32FirstW(snapshot, &entry)) { 
+	
 	do {
+			if (_wcsicmp(entry.szExeFile, lpProcessname) == 0) {
+				*hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, entry.th32ProcessID);
 
-		if (_wcsicmp(lpProcessName, ProcEntry.szExeFile) != 0) {
-			if (*hProcess != NULL) { 
-				*hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, ProcEntry.th32ProcessID);
-				break;
+				if (*hProcess != NULL) {
+					CloseHandle(snapshot);
+					return TRUE;
+				}
+				else {
+					printf("[!] OpenProcess failed with error %lu \n", GetLastError());
+					CloseHandle(snapshot);
+					return FALSE;
+				}
+
 			}
-			else {
-				printf("[!] Could not open process %ls \n", lpProcessName);
-				goto cleanup;
-			}
-		}
+	} while (Process32NextW(snapshot, &entry) == TRUE);
 
-	} while (!Process32NextW(hSnapShot, &ProcEntry));
-
-	if (*hProcess == NULL) {
-		goto cleanup;
 	}
 
-	bSTATE = TRUE;
+	printf("[!] Process %ls not found \n", lpProcessname);
 
-cleanup:
-	if (hSnapShot) {
-		CloseHandle(hSnapShot);
-	}
-	return bSTATE;
+	CloseHandle(snapshot);
+	return FALSE;
 }
 
 
@@ -61,7 +51,7 @@ int findpattern(const unsigned char* data, size_t size, unsigned char byteVal) {
 	return -1;
 }
 
-uint64_t GetNtdllbase(LPCWSTR lpModuleName) {
+uint64_t GetNtdllbase(LPCWSTR lpModuleName, DWORD targetPid) {
 
 	BOOL bSTATE = FALSE;
 	HANDLE hSnapShot = NULL;
@@ -70,7 +60,7 @@ uint64_t GetNtdllbase(LPCWSTR lpModuleName) {
 
 	ModuleEntry.dwSize = sizeof(MODULEENTRY32W);
 
-	hSnapShot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, 0);
+	hSnapShot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, targetPid);
 	if (hSnapShot == INVALID_HANDLE_VALUE) {
 		printf("[!] CreateToolhelp32Snapshot failed with error %lu \n", GetLastError());
 		return 0;
@@ -83,13 +73,9 @@ uint64_t GetNtdllbase(LPCWSTR lpModuleName) {
 
 	do {
 		// find the base address
-		if (_wcsicmp(lpModuleName, ModuleEntry.szModule) != 0) {
-			baseAddr = reinterpret_cast<uint16_t>(ModuleEntry.modBaseAddr);
+		if (_wcsicmp(lpModuleName, ModuleEntry.szModule) == 0) {
+			baseAddr = (uint64_t)ModuleEntry.modBaseAddr;
 			break;
-		}
-		else {
-			printf("[!] Unable to local module base address \n");
-			return 0;
 		}
 	} while (!Module32NextW(hSnapShot, &ModuleEntry));
 

@@ -29,6 +29,6 @@ typedef struct _PROCESS_INSTRUMENTATION_CALLBACK_INFORMATION {
 
 
 
-BOOL EnumProcess(LPCWSTR lpProcessName, HANDLE* hProcess);
+BOOL GetProcessIdHandle(wchar_t* lpProcessname, HANDLE* hProcess);
 int findpattern(const unsigned char* data, size_t size, unsigned char byteVal);
-uint64_t GetNtdllbase(LPCWSTR lpModuleName);
+uint64_t GetNtdllbase(LPCWSTR lpModuleName, DWORD targetPid);
