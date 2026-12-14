@@ -1,7 +1,8 @@
 # Instrumentation Callback Injection 
 
 ## What is this?
-This tool uses the `ProcessInstrumentationCallback` class (`0x28`) via `NtSetInformationProcess` to hijack a remote process's syscall return path. When the target process returns from a syscall, 
+This technique uses the `ProcessInstrumentationCallback` class (`0x28`) via `NtSetInformationProcess` to hijack a remote process's syscall return path. 
+When the target process returns from a syscall, 
 the kernel jumps to our injected assembly, which spawns a thread to execute shellcode, and then resumes normal execution.
 
 <img width="626" height="327" alt="image" src="https://github.com/user-attachments/assets/20d161b4-d243-456b-b766-a9329bed5800" />
@@ -26,9 +27,8 @@ You cannot inject a `.cpp` file or a compiled `.exe` into a remote process direc
 <img width="950" height="597" alt="image" src="https://github.com/user-attachments/assets/60831b47-a8e8-40bc-86cb-7ae225e5a0ae" />
 
 
-## Documentation & Resources (Read These)
+## Documentation & Resources 
 *   **x64 Calling Convention:** [Microsoft Learn](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention) – Crucial for understanding the stack alignment (`RSP` 16-byte alignment + shadow space) and why we push arguments in a specific order.
-*   **NtCreateThreadEx:** [NtDoc](https://ntdoc.m417z.com/ntcreatethreadex) – Understand the 11 parameters and the `CreateFlags` argument.
 *   **Process Instrumentation Callbacks:** [Hooking Nirvana (GitHub)](https://github.com/ionescu007/HookingNirvana) – The original research and C++ implementation by ionescu007.
 *   **The "Nirvana" Hook:** [RiskInsight](https://www.riskinsight.com/research/2023/11/27/reach-the-nirvana-hijack-inject-sleep.html) – Explains the kernel-to-user transition and how it's abused for injection.
 
